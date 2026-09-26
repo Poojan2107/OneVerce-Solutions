@@ -48,6 +48,17 @@ const projectHighlights: Record<
   string,
   { summary: string; challenges: string; outcomes: string[] }
 > = {
+  Travebie: {
+    summary:
+      'From a conventional travel booking interface into an AI-first travel companion. Rebuilt around one simple premise: What if planning a trip felt like talking to someone who understands how you want to travel?',
+    challenges:
+      'Preserving continuous conversational context and intent across multi-turn trip modifications without rebuilding the entire itinerary, while avoiding generic walls of text in favor of an editorial visual UI.',
+    outcomes: [
+      'Engineered state-aware conversational memory (Trip State, Summary, Preferences, Pending Deltas)',
+      'Designed an editorial travel aesthetic with progressive disclosure and modular day-by-day decks',
+      'Implemented debounced streaming updates maintaining smooth 60fps responsiveness during AI generation',
+    ],
+  },
   'ParArc Design Studio': {
     summary:
       'A bespoke architectural digital exhibit. Created to reflect ParArc\'s design philosophy—"Architecture as a Dialogue"—using a highly specialized, minimal typography scheme and context-aware transition curves.',
@@ -317,13 +328,45 @@ export default function FeaturedWork() {
                 </div>
 
                 {/* CTAs */}
-                <div className='flex flex-col sm:flex-row items-stretch sm:items-center gap-3 md:gap-4 pt-2 md:pt-4'>
+                <div className='flex flex-col sm:flex-row items-stretch sm:items-center gap-3 md:gap-4 pt-2 md:pt-4 flex-wrap'>
+                  {project.title === 'Travebie' && (
+                    <button
+                      onClick={e => {
+                        e.stopPropagation()
+                        playClick()
+                        window.dispatchEvent(new CustomEvent('open-travebie-case-study'))
+                      }}
+                      className='group/case flex items-center justify-center gap-2 px-6 py-3.5 min-h-[44px] rounded-full border border-emerald-500/50 text-emerald-300 font-black uppercase tracking-widest text-[10px] transition-all bg-emerald-500/15 hover:bg-emerald-500/25 shadow-lg shadow-emerald-500/10 cursor-pointer'
+                    >
+                      <Sparkles size={13} className='text-emerald-400' />
+                      <span>Explore Evolution Case Study</span>
+                      <ArrowUpRight
+                        size={13}
+                        className='group-hover/case:translate-x-0.5 group-hover/case:-translate-y-0.5 transition-transform'
+                      />
+                    </button>
+                  )}
+                  {project.liveLink && (
+                    <a
+                      href={project.liveLink}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      onClick={e => e.stopPropagation()}
+                      className={`group/live flex items-center justify-center gap-2 px-6 py-3.5 min-h-[44px] rounded-full border text-white font-bold uppercase tracking-widest text-[10px] transition-all duration-400 bg-white/3 hover:bg-white/[0.08] ${accentBorderClasses[project.accent]}`}
+                    >
+                      <span>Live Site</span>
+                      <ExternalLink
+                        size={13}
+                        className='group-hover/live:translate-x-0.5 group-hover/live:-translate-y-0.5 transition-transform'
+                      />
+                    </a>
+                  )}
                   <button
                     onClick={e => {
                       e.stopPropagation()
                       setSelectedIdx(index)
                     }}
-                    className={`group/link flex items-center justify-center gap-2.5 px-6 py-3.5 min-h-[44px] rounded-full border text-white font-bold uppercase tracking-widest text-[10px] transition-all duration-400 bg-white/3 hover:bg-white/[0.08] ${accentBorderClasses[project.accent]}`}
+                    className='group/link flex items-center justify-center gap-2.5 px-6 py-3.5 min-h-[44px] rounded-full border text-zinc-300 hover:text-white font-bold uppercase tracking-widest text-[10px] transition-all duration-400 bg-white/[0.02] hover:bg-white/[0.06] border-white/10'
                   >
                     View Project Details
                     <ArrowUpRight
@@ -502,15 +545,40 @@ export default function FeaturedWork() {
 
                     {/* Action Links */}
                     <div className='flex gap-4 flex-wrap pt-2'>
-                      <a
-                        href={activeProject.liveLink}
-                        target='_blank'
-                        rel='noopener noreferrer'
-                        className={`flex-1 min-w-[140px] flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl border text-white font-black uppercase tracking-widest text-[10px] transition-all bg-white/3 hover:bg-white/[0.08] ${accentBorderClasses[activeProject.accent]}`}
-                      >
-                        <ExternalLink size={14} />
-                        Launch Live
-                      </a>
+                      {activeProject.title === 'Travebie' ? (
+                        <>
+                          <a
+                            href={activeProject.liveLink}
+                            target='_blank'
+                            rel='noopener noreferrer'
+                            className='flex-1 min-w-[140px] flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl border border-emerald-500/40 text-emerald-300 hover:text-white font-black uppercase tracking-widest text-[10px] transition-all bg-emerald-500/20 hover:bg-emerald-500/30 cursor-pointer shadow-lg shadow-emerald-500/10'
+                          >
+                            <ExternalLink size={14} />
+                            Launch Live
+                          </a>
+                          <button
+                            onClick={() => {
+                              setSelectedIdx(null)
+                              playClick()
+                              window.dispatchEvent(new CustomEvent('open-travebie-case-study'))
+                            }}
+                            className='flex-1 min-w-[200px] flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl border border-white/10 text-white font-black uppercase tracking-widest text-[10px] transition-all bg-white/5 hover:bg-white/10 cursor-pointer'
+                          >
+                            <Sparkles size={14} className='text-emerald-400' />
+                            Launch 8-Part Evolution Case Study
+                          </button>
+                        </>
+                      ) : (
+                        <a
+                          href={activeProject.liveLink}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                          className={`flex-1 min-w-[140px] flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl border text-white font-black uppercase tracking-widest text-[10px] transition-all bg-white/3 hover:bg-white/[0.08] ${accentBorderClasses[activeProject.accent]}`}
+                        >
+                          <ExternalLink size={14} />
+                          Launch Live
+                        </a>
+                      )}
                       {activeProject.githubLink && (
                         <a
                           href={activeProject.githubLink}

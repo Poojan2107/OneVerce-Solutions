@@ -33,6 +33,7 @@ const SmoothScroll = lazy(() => import('./components/SmoothScroll'))
 const TechnicalHUD = lazy(() => import('./components/TechnicalHUD'))
 const Testimonials = lazy(() => import('./components/Testimonials'))
 const TechStack = lazy(() => import('./components/TechStack'))
+const TravebieCaseStudyModal = lazy(() => import('./components/TravebieCaseStudyModal'))
 
 const LoadingFallback = () => (
   <div
@@ -85,6 +86,26 @@ export default function App() {
   const reducedMotion = usePrefersReducedMotion()
   const isCoarsePointer = useCoarsePointer()
   const [isPreloading, setIsPreloading] = useState(!reducedMotion)
+  const [isTravebieModalOpen, setIsTravebieModalOpen] = useState(false)
+
+  // Listen for open-travebie-case-study events and URL hash changes
+  useEffect(() => {
+    const handleOpen = () => setIsTravebieModalOpen(true)
+    window.addEventListener('open-travebie-case-study', handleOpen)
+
+    const checkHash = () => {
+      if (window.location.hash === '#travebie-case-study') {
+        setIsTravebieModalOpen(true)
+      }
+    }
+    checkHash()
+    window.addEventListener('hashchange', checkHash)
+
+    return () => {
+      window.removeEventListener('open-travebie-case-study', handleOpen)
+      window.removeEventListener('hashchange', checkHash)
+    }
+  }, [])
 
   // Lock scroll on body when preloading is active
   useEffect(() => {
@@ -106,6 +127,17 @@ export default function App() {
       <MotionConfig reducedMotion={shouldReduceMotion ? 'always' : 'never'}>
         <motion.div className='relative min-h-screen bg-[#050505] text-white overflow-x-hidden selection:bg-white/10'>
           <SkipLink />
+          <Suspense fallback={null}>
+            <TravebieCaseStudyModal
+              isOpen={isTravebieModalOpen}
+              onClose={() => {
+                setIsTravebieModalOpen(false)
+                if (window.location.hash === '#travebie-case-study') {
+                  history.replaceState(null, '', window.location.pathname)
+                }
+              }}
+            />
+          </Suspense>
           {!reducedMotion && <Preloader onComplete={() => setIsPreloading(false)} />}
 
           {/* Render SmoothScroll and active pointer components only after loading completes */}

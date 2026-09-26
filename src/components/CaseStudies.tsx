@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'motion/react'
-import { ArrowUpRight, X, FileText } from 'lucide-react'
+import { ArrowUpRight, X, FileText, Sparkles } from 'lucide-react'
 import { useAudioUI } from '../context/AudioUIContext'
 
 interface CaseStudy {
@@ -17,6 +17,27 @@ interface CaseStudy {
 }
 
 const caseStudiesList: CaseStudy[] = [
+  {
+    id: 'travebie',
+    title: 'Travebie: AI-First Conversational Travel Evolution',
+    category: 'Flagship AI Product',
+    brief:
+      'Rebuilding a conventional booking platform into a continuous, state-aware conversational companion with an editorial travel interface.',
+    metrics: [
+      { label: 'Paradigm', val: 'Conversational' },
+      { label: 'State Engine', val: 'Delta-Aware' },
+    ],
+    stack: ['Next.js', 'React', 'Streaming Generative AI', 'Multi-Turn Memory', 'Editorial UI'],
+    challenge:
+      'Travel planning is inherently non-linear. Rigid forms force users into unnatural step-by-step silos, while generic chatbots dump walls of uninspiring text without continuity.',
+    solution:
+      'Engineered an intent-aware AI layer with 6-pillar conversational memory, debounced streaming state updates, and an interactive editorial visual itinerary.',
+    outcomes: [
+      'Transformed rigid multi-step booking into a continuous, conversational journey',
+      'Prevented full-trip re-computation via delta state updates, saving tokens and latency',
+      'Created a visual editorial travel exhibit with progressive disclosure',
+    ],
+  },
   {
     id: 'creditsim',
     title: 'CreditSim: Simulating High-Scale Credit Analytics',
@@ -95,6 +116,10 @@ export default function CaseStudies() {
 
   const handleOpen = (id: string) => {
     playClick()
+    if (id === 'travebie') {
+      window.dispatchEvent(new CustomEvent('open-travebie-case-study'))
+      return
+    }
     setSelectedId(id)
   }
 
@@ -126,55 +151,88 @@ export default function CaseStudies() {
           </p>
         </div>
 
-        <div className='grid md:grid-cols-3 gap-6'>
-          {caseStudiesList.map(study => (
-            <button
-              key={study.id}
-              type='button'
-              aria-label={`Open ${study.title} case study`}
-              onClick={() => handleOpen(study.id)}
-              onMouseEnter={playHover}
-              className='group text-left p-6 sm:p-8 rounded-[2rem] border border-white/5 bg-white/1 hover:border-purple-500/30 hover:bg-white/2 transition-all duration-500 cursor-pointer flex flex-col justify-between h-full relative'
-            >
-              {/* Decorative accent */}
-              <div className='absolute top-4 right-4 text-zinc-600 group-hover:text-purple-400 transition-colors'>
-                <FileText size={18} />
-              </div>
-
-              <div className='space-y-6'>
-                <div>
-                  <span className='text-[9px] font-black uppercase tracking-wider text-purple-400'>
-                    {study.category}
-                  </span>
-                  <h3 className='text-lg font-black text-white uppercase tracking-tight mt-1.5 leading-snug group-hover:text-purple-300 transition-colors'>
-                    {study.title}
-                  </h3>
+        <div className='grid sm:grid-cols-2 lg:grid-cols-4 gap-6'>
+          {caseStudiesList.map(study => {
+            const isTravebie = study.id === 'travebie'
+            return (
+              <button
+                key={study.id}
+                type='button'
+                aria-label={`Open ${study.title} case study`}
+                onClick={() => handleOpen(study.id)}
+                onMouseEnter={playHover}
+                className={`group text-left p-6 sm:p-7 rounded-[2rem] border transition-all duration-500 cursor-pointer flex flex-col justify-between h-full relative ${
+                  isTravebie
+                    ? 'border-emerald-500/30 bg-emerald-950/[0.06] hover:border-emerald-500/60 hover:bg-emerald-950/[0.12] shadow-lg shadow-emerald-500/5'
+                    : 'border-white/5 bg-white/1 hover:border-purple-500/30 hover:bg-white/2'
+                }`}
+              >
+                {/* Decorative accent */}
+                <div
+                  className={`absolute top-4 right-4 transition-colors ${
+                    isTravebie ? 'text-emerald-400' : 'text-zinc-600 group-hover:text-purple-400'
+                  }`}
+                >
+                  {isTravebie ? <Sparkles size={18} /> : <FileText size={18} />}
                 </div>
 
-                <p className='text-zinc-500 text-xs font-medium leading-relaxed'>{study.brief}</p>
+                <div className='space-y-5'>
+                  <div>
+                    <span
+                      className={`text-[9px] font-black uppercase tracking-wider ${
+                        isTravebie ? 'text-emerald-400' : 'text-purple-400'
+                      }`}
+                    >
+                      {study.category}
+                    </span>
+                    <h3
+                      className={`text-base font-black uppercase tracking-tight mt-1.5 leading-snug transition-colors ${
+                        isTravebie
+                          ? 'text-white group-hover:text-emerald-300'
+                          : 'text-white group-hover:text-purple-300'
+                      }`}
+                    >
+                      {study.title}
+                    </h3>
+                  </div>
 
-                {/* Metrics highlights */}
-                <div className='grid grid-cols-2 gap-4 pt-4 border-t border-white/5'>
-                  {study.metrics.map(m => (
-                    <div key={m.label}>
-                      <div className='text-lg font-black text-white font-mono'>{m.val}</div>
-                      <div className='text-[8px] text-zinc-600 font-bold uppercase tracking-wider'>
-                        {m.label}
+                  <p className='text-zinc-500 text-xs font-medium leading-relaxed'>{study.brief}</p>
+
+                  {/* Metrics highlights */}
+                  <div className='grid grid-cols-2 gap-3 pt-4 border-t border-white/5'>
+                    {study.metrics.map(m => (
+                      <div key={m.label}>
+                        <div
+                          className={`text-base font-black font-mono ${
+                            isTravebie ? 'text-emerald-300' : 'text-white'
+                          }`}
+                        >
+                          {m.val}
+                        </div>
+                        <div className='text-[8px] text-zinc-600 font-bold uppercase tracking-wider'>
+                          {m.label}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
 
-              <div className='mt-8 pt-4 border-t border-white/5 flex items-center justify-between text-[9px] font-bold text-zinc-500 group-hover:text-white uppercase tracking-widest transition-colors'>
-                <span>View Full Log</span>
-                <ArrowUpRight
-                  size={12}
-                  className='group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform'
-                />
-              </div>
-            </button>
-          ))}
+                <div
+                  className={`mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-[9px] font-bold uppercase tracking-widest transition-colors ${
+                    isTravebie
+                      ? 'text-emerald-400 group-hover:text-white'
+                      : 'text-zinc-500 group-hover:text-white'
+                  }`}
+                >
+                  <span>{isTravebie ? 'Explore 8-Part Evolution' : 'View Full Log'}</span>
+                  <ArrowUpRight
+                    size={12}
+                    className='group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform'
+                  />
+                </div>
+              </button>
+            )
+          })}
         </div>
       </div>
 

@@ -43,7 +43,7 @@ const founderData: FounderTimeline[] = [
         title: 'Architected NeuralCredit Systems',
         domain: 'Lead Systems Developer',
         description:
-          'Designed credit kwalification dashboard simulators handling high-volume mock evaluations.',
+          'Designed credit qualification dashboard simulators handling high-volume mock evaluations.',
         tech: ['React', 'WebSockets', 'TailwindCSS', 'Chart.js'],
       },
       {
@@ -72,6 +72,14 @@ const founderData: FounderTimeline[] = [
     accent: 'purple',
     socialLink: 'https://www.linkedin.com/in/poojanshrivastav21',
     timeline: [
+      {
+        year: '2026',
+        title: 'Travebie Conversational AI Platform',
+        domain: 'AI & Systems Architect',
+        description:
+          'Spearheaded the conversational evolution of Travebie, engineering delta-state memory and real-time streaming intent architecture.',
+        tech: ['Next.js', 'React 19', 'Generative AI', 'Streaming Architecture'],
+      },
       {
         year: '2026',
         title: 'Launched OpenBridge AI Onboarding Mentor',
