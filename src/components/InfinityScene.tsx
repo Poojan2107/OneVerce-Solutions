@@ -10,8 +10,11 @@ interface InfinitySceneProps {
 // Global fallback to prevent memory allocation and re-renders
 const fallbackMotionValue = new MotionValue(0)
 
+// Continuous C1-smooth lemniscate (figure-8):
+// Seg 1 (0,0 -> 520,0, up-right) -> Seg 2 (520,0 -> 0,0, down-right to center)
+// -> Seg 3 (0,0 -> -520,0, up-left, continuing tangent!) -> Seg 4 (-520,0 -> 0,0, down-left to center, continuing tangent!)
 const INFINITY_PATH =
-  'M 0,0 C 200,-400 520,-400 520,0 C 520,400 200,400 0,0 C -200,400 -520,400 -520,0 C -520,-400 -200,-400 0,0'
+  'M 0,0 C 200,-400 520,-400 520,0 C 520,400 200,400 0,0 C -200,-400 -520,-400 -520,0 C -520,400 -200,400 0,0 Z'
 
 interface InfinityPathProps {
   fill?: string
@@ -21,6 +24,7 @@ interface InfinityPathProps {
   strokeLinecap?: 'round' | 'butt' | 'square' | 'inherit'
   className?: string
   style?: React.CSSProperties
+  pathLength?: number
   initial?: { pathLength?: number }
   animate?: { pathLength?: number }
   transition?: Transition<unknown>
@@ -34,6 +38,7 @@ const InfinityPath = ({
   strokeLinecap = 'round' as const,
   className,
   style,
+  pathLength,
   initial,
   animate,
   transition,
@@ -44,6 +49,7 @@ const InfinityPath = ({
     stroke,
     strokeWidth,
     strokeLinecap,
+    ...(pathLength !== undefined && { pathLength }),
     ...(strokeOpacity !== undefined && { strokeOpacity }),
     className,
     style,
@@ -210,50 +216,103 @@ export default function InfinityScene({ mouseX, mouseY }: InfinitySceneProps) {
                 <stop offset='50%' stopColor='#352a00' />
                 <stop offset='100%' stopColor='#2a0035' />
               </linearGradient>
+
+              {/* Luminous Orbital Stream Gradient */}
+              <linearGradient id='ribbon-beam-glow' x1='0%' y1='0%' x2='100%' y2='0%'>
+                <stop offset='0%' stopColor='#00f0ff' />
+                <stop offset='40%' stopColor='#ffffff' />
+                <stop offset='70%' stopColor='#ffea00' />
+                <stop offset='100%' stopColor='#d600ff' />
+              </linearGradient>
             </defs>
 
-            {/* Path: Symmetrical Infinity */}
-            <motion.path
-              id='infinity-path'
-              d='M 0,0 C 200,-400 520,-400 520,0 C 520,400 200,400 0,0 C -200,400 -520,400 -520,0 C -520,-400 -200,-400 0,0'
-              fill='none'
-              stroke='transparent'
+            {/* Path: Continuous Symmetrical Infinity */}
+            <motion.path id='infinity-path' d={INFINITY_PATH} fill='none' stroke='transparent' />
+
+            {/* 1. Deep Atmospheric Neon Aura */}
+            <InfinityPath
+              stroke='url(#ribbon-grad-v1)'
+              strokeWidth={isMobile ? 80 : 120}
+              strokeOpacity={0.08}
+              className={isMobile ? 'blur-[8px]' : 'blur-[28px]'}
             />
 
+            {/* 2. Volumetric Glow Ribbon */}
             <InfinityPath
               stroke='url(#ribbon-grad-v1)'
-              strokeWidth={110}
-              strokeOpacity={0.08}
-              className={isMobile ? 'blur-[8px]' : 'blur-[24px]'}
+              strokeWidth={isMobile ? 48 : 64}
+              strokeOpacity={0.35}
+              className={isMobile ? 'blur-[4px]' : 'blur-[14px]'}
             />
+
+            {/* 3. Core Chromatic Ribbon (Continuous C1 Lemniscate) */}
             <InfinityPath
               stroke='url(#ribbon-grad-v1)'
-              strokeWidth={60}
-              className={isMobile ? 'blur-[4px]' : 'blur-[12px]'}
-              style={{ opacity: 0.75 }}
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 4, ease: 'easeInOut' }}
+              strokeWidth={isMobile ? 42 : 56}
+              className={isMobile ? 'blur-[1px]' : 'blur-[2px]'}
+              style={{ opacity: 0.85 }}
             />
-            <InfinityPath
-              stroke='url(#ribbon-grad-v1)'
-              strokeWidth={60}
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 4, ease: 'easeInOut' }}
-            />
+
+            {/* 4. Inner Depth Groove / Shadow Track */}
             <InfinityPath
               stroke='url(#ribbon-inner-shadow)'
-              strokeWidth={28}
-              strokeOpacity='0.8'
-              className={isMobile ? 'blur-[1px]' : 'blur-[3px]'}
+              strokeWidth={isMobile ? 18 : 24}
+              strokeOpacity={0.75}
+              className={isMobile ? 'blur-[0.5px]' : 'blur-[2px]'}
+            />
+
+            {/* 5. Continuous Luminous Orbital Stream - Primary Halo */}
+            <InfinityPath
+              stroke='#00f0ff'
+              strokeWidth={isMobile ? 12 : 22}
+              strokeOpacity={0.32}
+              pathLength={1000}
+              className={
+                isMobile ? 'blur-[4px] infinity-flow-primary' : 'blur-[10px] infinity-flow-primary'
+              }
+              style={{ strokeDasharray: '150 850' }}
+            />
+
+            {/* 6. Continuous Luminous Orbital Stream - High-Intensity Core */}
+            <InfinityPath
+              stroke='url(#ribbon-beam-glow)'
+              strokeWidth={isMobile ? 4.5 : 6}
+              strokeOpacity={0.95}
+              pathLength={1000}
+              className={isMobile ? 'infinity-flow-primary' : 'blur-[0.5px] infinity-flow-primary'}
+              style={{ strokeDasharray: '160 840' }}
+            />
+
+            {/* 7. Leading Hyper-Bright Photon Core (White Comet Head) */}
+            <InfinityPath
+              stroke='#ffffff'
+              strokeWidth={isMobile ? 3 : 4}
+              strokeOpacity={1}
+              pathLength={1000}
+              className='infinity-flow-spark'
+              style={{ strokeDasharray: '28 972' }}
+            />
+
+            {/* 8. Secondary Counter-Orbital Stream (Harmonic 180° Pulse on Opposite Loop) */}
+            <InfinityPath
+              stroke='#d600ff'
+              strokeWidth={isMobile ? 10 : 16}
+              strokeOpacity={0.25}
+              pathLength={1000}
+              className={
+                isMobile
+                  ? 'blur-[4px] infinity-flow-secondary'
+                  : 'blur-[8px] infinity-flow-secondary'
+              }
+              style={{ strokeDasharray: '120 880' }}
             />
             <InfinityPath
               stroke='#ffffff'
-              strokeWidth={5}
-              strokeOpacity='0.4'
-              className={isMobile ? 'shimmer-path' : 'blur-[1px] shimmer-path'}
-              style={{ strokeDasharray: '12 400' }}
+              strokeWidth={isMobile ? 2.5 : 3.5}
+              strokeOpacity={0.8}
+              pathLength={1000}
+              className='infinity-flow-secondary'
+              style={{ strokeDasharray: '22 978' }}
             />
           </svg>
 

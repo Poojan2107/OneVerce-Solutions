@@ -301,14 +301,33 @@
   will-change: transform, opacity;
 }
 
-@keyframes shimmer-move {
+@keyframes infinity-stream-flow {
+  from {
+    stroke-dashoffset: 0;
+  }
   to {
-    stroke-dashoffset: -2000;
+    stroke-dashoffset: -1000;
   }
 }
 
+.infinity-flow-primary {
+  animation: infinity-stream-flow 6.5s linear infinite;
+  will-change: stroke-dashoffset;
+}
+
+.infinity-flow-spark {
+  animation: infinity-stream-flow 6.5s linear infinite;
+  will-change: stroke-dashoffset;
+}
+
+.infinity-flow-secondary {
+  animation: infinity-stream-flow 6.5s linear infinite;
+  animation-delay: -3.25s;
+  will-change: stroke-dashoffset;
+}
+
 .shimmer-path {
-  animation: shimmer-move 8s linear infinite;
+  animation: infinity-stream-flow 6.5s linear infinite;
   will-change: stroke-dashoffset;
 }
 
